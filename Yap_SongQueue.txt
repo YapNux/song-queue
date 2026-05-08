@@ -1,0 +1,177 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct Song {
+    char title[100];
+    char artist[100];
+    int duration;
+    struct Song* next;
+} Song;
+
+typedef struct {
+    char title[100];
+    char artist[100];
+    int duration;
+} LibrarySong;
+
+LibrarySong library[10] = {
+    {"Love In Paradise", "Jorge Rivera-Herrans", 250},
+    {"Replay", "Iyaz", 182},
+    {"Tightrope", "Michelle Williams", 234},
+    {"Golden Hour", "JVKE", 209},
+    {"blue", "yung kai", 214},
+    {"Ghost", "Justin Bieber", 213},
+    {"Pyramid", "Charice", 235},
+    {"Live Like A Warrior", "Matisyahu", 234},
+    {"Golden", "HUNTRIX", 194},
+    {"Runaway", "AURORA", 248}
+};
+
+Song* head = NULL; 
+Song* tail = NULL;
+
+
+int isEmpty() {
+    return head == NULL;
+}
+
+void addSong(int index) {
+    if (index < 1 || index > 10) {
+        printf("ERROR: Invalid song number!\n");
+        return;
+    }
+    
+    Song* newSong = (Song*)malloc(sizeof(Song));
+    
+    strcpy(newSong->title, library[index - 1].title);
+    strcpy(newSong->artist, library[index - 1].artist);
+    newSong->duration = library[index - 1].duration;
+    newSong->next = NULL;
+
+    if (isEmpty()) {
+        head = newSong;
+        tail = newSong;
+    } else {
+        tail->next = newSong;
+        tail = newSong;
+    }
+    printf("-> Added: %s by %s.\n", newSong->title, newSong->artist);
+}
+
+void playNext() {
+    if (isEmpty()) {
+        printf("ERROR: The playlist is currently empty! Add some songs first.\n");
+        return;
+    }
+    
+    Song* temp = head; 
+    
+    printf("... Now Playing ...\n");
+    printf("-> Dequeued and Played: %s (%s).\n", temp->title, temp->artist);
+    
+    head = head->next; 
+    
+    if (head == NULL) {
+        tail = NULL;
+    }
+    
+    free(temp);
+}
+
+void viewPlaylist() {
+    if (isEmpty()) {
+        printf("\n--- Current Playlist ---\n");
+        printf("The playlist is empty.\n");
+        printf("---------------------------------------------\n");
+        return;
+    }
+    
+    printf("\n--- Current Playlist (Next Up is Song 1) ---\n");
+    Song* current = head;
+    int count = 1;
+
+    while (current != NULL) {
+        printf("[%d] %s (%s) - %d sec\n", count, current->title, current->artist, current->duration);
+        current = current->next;
+        count++;
+    }
+    printf("--------------------------------------------\n");
+}
+
+void showTotalDuration() {
+    int totalSeconds = 0;
+    Song* current = head;
+    
+    while (current != NULL) {
+        totalSeconds += current->duration;
+        current = current->next;
+    }
+    
+    int minutes = totalSeconds / 60;
+    int seconds = totalSeconds % 60;
+    
+    printf("Total Duration of Playlist: %d seconds (approx. %d min, %d sec)\n", totalSeconds, minutes, seconds);
+}
+
+void displayLibrary() {
+    printf("\n--- Initial Song Library ---\n");
+    for (int i = 0; i < 10; i++) {
+        printf("[%d] %s (%s) - %d sec\n", i + 1, library[i].title, library[i].artist, library[i].duration);
+    }
+    printf("-----------------------------\n");
+}
+
+int main() {
+    printf("*** MUSIC PLAYLIST (C - LINKED LIST QUEUE) ***\n");
+    displayLibrary();
+
+    int choice;
+    while (1) {
+        printf("\n** Playlist Menu **\n");
+        printf("1. Add Song to Playlist (Enqueue)\n");
+        printf("2. View Current Playlist\n");
+        printf("3. Play Next Song (Dequeue)\n");
+        printf("4. Show Total Duration\n");
+        printf("5. Exit\n");
+        printf("-----------------------------\n");
+        printf("Enter your choice: ");
+        
+        if (scanf("%d", &choice) != 1) {
+            while(getchar() != '\n');
+            printf("Invalid input. Please enter a number.\n");
+            continue;
+        }
+
+        switch (choice) {
+            case 1: {
+                int songChoice;
+                printf("Enter song number to add (1-10): ");
+                scanf("%d", &songChoice);
+                addSong(songChoice);
+                break;
+            }
+            case 2:
+                viewPlaylist();
+                break;
+            case 3:
+                playNext();
+                break;
+            case 4:
+                showTotalDuration();
+                break;
+            case 5:
+                printf("Exiting Playlist Program. Goodbye!\n");
+                
+                while (!isEmpty()) {
+                    Song* temp = head;
+                    head = head->next;
+                    free(temp);
+                }
+                return 0;
+            default:
+                printf("Invalid choice. Try again.\n");
+        }
+    }
+    return 0;
+}
